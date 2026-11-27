@@ -1,0 +1,17 @@
+{
+  "fps": 24,
+  "groesse": [1920, 1080],
+  "ueberblendung": 0.5,
+  "shots": ["held", "aufbau"],
+  "zeitachse": "build/timeline.json",
+  "stimme": "build/voice.wav",
+  "musik": "build/musik.wav",
+  "musik_pegel": 0.5,
+  "akzent": "#FFFFFF",
+  "texte": [
+    {"zeilen": ["Erste Zeile der Texttafel.", "Zweite Zeile."], "szene": "held", "satz": 2},
+    {"zeilen": ["Rechtsbündig mit dunkler Platte,", "für helle Bildstellen."], "szene": "aufbau", "satz": 1,
+     "ausrichtung": "r", "platte": true}
+  ],
+  "bilder": []
+}

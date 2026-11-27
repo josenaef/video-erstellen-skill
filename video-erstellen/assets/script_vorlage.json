@@ -1,0 +1,27 @@
+[
+ {
+  "id": "problem",
+  "sentences": [
+   "Hier steht der erste Satz zum Problem.",
+   "Der zweite Satz nennt die Folgen: Aufwand, Wartezeit, Fehler."
+  ]
+ },
+ {
+  "id": "loesung",
+  "sentences": [
+   "Produktname® macht es anders.",
+   "Drei Vorteile, kurz und konkret."
+  ],
+  "say": [
+   "Produktname macht es anders.",
+   "Drei Vorteile, kurz und konkret."
+  ]
+ },
+ {
+  "id": "schluss",
+  "sentences": [
+   "Produktname: der Nutzen in einem Satz.",
+   "Mehr auf beispiel.ch."
+  ]
+ }
+]

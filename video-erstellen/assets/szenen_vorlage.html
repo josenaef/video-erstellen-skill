@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Szenen</title>
+<!--
+  Vorlage für den HTML-Weg. In den Projektordner kopieren (neben build/ mit timeline.js) und anpassen.
+
+  Grundregel: Jedes Bild ist eine reine Funktion der Zeit t. seek(t) setzt alle Eigenschaften direkt.
+  Darum keine CSS-Transitions, keine CSS-Animationen, kein setTimeout, kein requestAnimationFrame und
+  kein Math.random() ohne festen Startwert. Der Renderer springt Bild für Bild auf beliebige Zeiten,
+  und ein Standbild bei t = 12.5 muss genau gleich aussehen wie Bild 375 im fertigen Video.
+
+  Aufbau:
+    1. Jede Szene ist eine <section class="s" id="..."> mit derselben id wie in script.json.
+    2. Für jede Szene gibt es in R eine Funktion (t, s, d, D):
+         t = Sekunden seit Szenenbeginn, s[i] = Beginn von Satz i, d[i] = Dauer von Satz i, D = Szenenlänge.
+       Elemente an Satzanfänge hängen (s[1] + .2) statt an feste Sekunden. Dann bleibt alles synchron,
+       wenn sich Text, Stimme oder Tempo ändern.
+    3. Feste Bühne 1920 x 1080 Pixel. Schrift nie kleiner als 28 px, sonst ist sie im Video nicht lesbar.
+       s[0] ist der erste Satz (Zählung ab 0). Wer auf einen Satz zugreift, den die Szene nicht hat, bekommt
+       eine Fehlermeldung statt eines stillen Fehlbilds.
+    4. Überschrift und Hauptmotiv einer Szene an die Szenenzeit hängen (r(t,.15)), damit der Szenenbeginn nicht
+       leer ist. Stichwörter und Details an die Sätze.
+    5. Szene entfernen oder ergänzen: <section>, Funktion in R und Eintrag in script.json gehören zusammen.
+       Die Seite meldet beim Laden, wenn eines davon fehlt oder übrig ist.
+
+  Schriften: Standard ist die Systemschrift. Für eine Hausschrift die Dateien lokal einbinden
+  (@font-face mit url("assets/Schrift.woff2")) und in window.ready laden lassen (siehe unten).
+-->
+<style>
+:root{--bg:#0B1026;--bg2:#1B2559;--ink:#F4F5FA;--mute:#B9BCDD;--accent:#7FB0FF;--warn:#E0694E;--light:#EFF0F5;--dark:#0B1026}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif}
+.s{position:absolute;inset:0;opacity:0;overflow:hidden;display:none}
+.d{background:radial-gradient(1300px 900px at 72% 50%,var(--bg2) 0%,var(--bg) 72%);color:var(--ink)}
+.l{background:var(--light);color:var(--dark)}
+.a{position:absolute}
+.x{font-weight:800;letter-spacing:-.02em}
+.h{font-weight:700;letter-spacing:-.01em}
+.fn{position:absolute;left:120px;right:120px;bottom:40px;font-size:28px;line-height:1.35;opacity:.7}
+</style></head><body>
+
+<!-- 1 Problem -->
+<section class="s l" id="problem">
+  <div class="a x" id="p_t" style="left:120px;top:120px;font-size:120px;line-height:1.04">Das Problem<br>in vier Worten.</div>
+  <div class="a" id="p_sub" style="left:120px;top:470px;font-size:44px;opacity:.75">Kurze Einordnung, eine Zeile</div>
+  <div class="a h" id="p_w" style="left:120px;top:780px;font-size:76px;display:flex;gap:64px;color:var(--warn)">
+    <span>Aufwand.</span><span>Wartezeit.</span><span>Fehler.</span>
+  </div>
+</section>
+
+<!-- 2 Lösung -->
+<section class="s d" id="loesung">
+  <div class="a" style="left:120px;top:160px;width:900px">
+    <div class="x" id="l_t" style="font-size:150px;line-height:1">Produktname</div>
+    <div class="h" id="l_w" style="font-size:66px;line-height:1.25;margin-top:40px;display:flex;flex-direction:column;color:var(--mute)">
+      <span>Vorteil eins.</span><span>Vorteil zwei.</span><span>Vorteil drei.</span>
+    </div>
+  </div>
+  <!-- Produktfoto: freigestellt als PNG in assets/ ablegen und hier einsetzen -->
+  <svg class="a" id="l_img" style="left:1090px;top:210px" width="660" height="660" viewBox="-330 -330 660 660">
+    <circle r="300" fill="none" stroke="#7FB0FF" stroke-width="10" opacity=".35"/>
+    <circle id="l_ring" r="300" fill="none" stroke="#7FB0FF" stroke-width="10" stroke-linecap="round"
+            pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90)"/>
+    <rect x="-150" y="-190" width="300" height="380" rx="36" fill="#F4F5FA"/>
+  </svg>
+</section>
+
+<!-- 3 Schluss -->
+<section class="s l" id="schluss">
+  <div class="a x" id="e_t" style="left:120px;top:300px;font-size:110px;line-height:1.06">Der Nutzen<br>in einem Satz.</div>
+  <div class="a h" id="e_u" style="left:120px;top:640px;font-size:60px;color:#3D5CAB">beispiel.ch</div>
+  <div class="fn" id="e_f">Fussnote: Quelle oder Einschränkung der Aussage, falls nötig.</div>
+</section>
+
+<script src="build/timeline.js"></script>
+<script>
+const $=id=>document.getElementById(id), XF=.45;                       // XF = Überblendung zwischen Szenen in Sekunden
+const clamp=x=>Math.min(1,Math.max(0,x));
+const ease=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const r=(t,a,d=.6)=>ease(clamp((t-a)/d));                              // 0..1 ab Zeit a über Dauer d, weich auslaufend
+const rio=(t,a,d=.8)=>eio(clamp((t-a)/d));                             // 0..1, weich an beiden Enden
+const show=(el,p,dy=30)=>{el.style.opacity=p;el.style.transform=`translateY(${(1-p)*dy}px)`};
+// Bildfolge (z. B. ein Blender-Shot) als laufendes Bild in einer Szene:
+//   <img class="a" id="x_film" style="inset:0;width:1920px;height:1080px">
+//   in der Szenenfunktion: folge($('x_film'),'frames/held/held_%04d.png',t,24)
+// Zeigt zur Zeit t das passende Einzelbild (fps = Bildrate des Shots). seek() wartet, bis es geladen ist.
+// Fünftes Argument nur, wenn die Bildfolge kürzer ist als die Szene: Anzahl Bilder, das letzte bleibt dann stehen.
+const warten=[];
+const folge=(img,muster,t,fps,n=1e9)=>{const nr=Math.min(n,Math.max(1,Math.floor(t*fps)+1)),src=muster.replace('%04d',String(nr).padStart(4,'0'));
+  if(img.dataset.src!==src){img.dataset.src=src;img.src=src;warten.push(img.decode().catch(()=>{throw new Error('Bild fehlt: '+src)}))}};
+
+// Szenen: t = Zeit seit Szenenbeginn, s = Satzanfänge, d = Satzdauern, D = Szenenlänge
+const R={
+problem(t,s,d){
+  show($('p_t'),r(t,.1,.7),40);
+  show($('p_sub'),r(t,s[0]+.6),16);
+  [.35,.55,.78].forEach((f,i)=>show($('p_w').children[i],r(t,s[1]+d[1]*f,.4),24));   // drei Wörter im Takt des zweiten Satzes
+},
+loesung(t,s,d,D){
+  const p=r(t,.15,1.1);
+  $('l_img').style.opacity=p;$('l_img').style.transform=`scale(${.86+.14*p+clamp(t/D)*.03})`;   // leichter Dauer-Zoom, damit nichts stillsteht
+  show($('l_t'),r(t,.2,.7),40);
+  [.05,.35,.65].forEach((f,i)=>show($('l_w').children[i],r(t,s[1]+d[1]*f,.45),20));
+  $('l_ring').setAttribute('stroke-dashoffset',1-rio(t,s[1],d[1]));
+},
+schluss(t,s,d){
+  show($('e_t'),r(t,s[0]+.1,.7),36);
+  show($('e_u'),r(t,s[1]),20);
+  show($('e_f'),r(t,s[1]+.4),10);
+}
+};
+
+// Zugriff auf einen Satz, den es in der Szene nicht gibt, soll auffallen
+const streng=(a,id,was)=>new Proxy(a,{get:(o,k)=>{if(typeof k==='string'&&/^\d+$/.test(k)&&+k>=o.length)
+  throw new Error(`Szene ${id}: ${was}[${k}] gibt es nicht, die Szene hat nur ${o.length} Satz/Sätze`);return o[k]}});
+TL.scenes.forEach(sc=>{sc.S=streng(sc.s,sc.id,'s');sc.D=streng(sc.d,sc.id,'d')});
+window.seek=T=>{warten.length=0;TL.scenes.forEach((sc,i)=>{const el=$(sc.id),a=T-sc.start,D=sc.end-sc.start;
+  const vis=T>=sc.start-.001&&T<sc.end+XF;el.style.display=vis?'block':'none';if(!vis)return;
+  // Jede Szene blendet über der vorherigen ein, die letzte bleibt stehen
+  el.style.opacity=clamp(a/XF+(i===0?1:0));el.style.zIndex=i;
+  R[sc.id](a,sc.S,sc.D,D)});
+  return Promise.all(warten)};      // der Renderer wartet auf dieses Promise, bevor er das Bild aufnimmt
+
+// Erst rendern, wenn Schriften und Bilder da sind. Hausschriften hier ergänzen, z. B. document.fonts.load('800 40px Archivo')
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>{}))]).then(()=>{
+  const fehlen=TL.scenes.filter(sc=>!$(sc.id)||!R[sc.id]).map(sc=>sc.id);
+  if(fehlen.length)throw new Error('Szene ohne <section> oder ohne Funktion in R: '+fehlen.join(', '));
+  const zuviel=[...document.querySelectorAll('section.s')].map(e=>e.id).filter(id=>!TL.scenes.some(sc=>sc.id===id));
+  if(zuviel.length)throw new Error('<section> ohne Szene in script.json (entfernen oder Szene ergänzen): '+zuviel.join(', '));
+  seek(0);return true});
+</script>
+</body></html>
