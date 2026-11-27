@@ -38,6 +38,10 @@ Das Skript `video-erstellen/scripts/umgebung_pruefen.sh` zeigt, was vorhanden is
 - Ohne CAD-Daten baut Blender das Produkt aus Fotos und Broschüre nach. Das sieht gut aus, ist aber nicht masstreu.
 - Aussagen im Video sollten vor einer Veröffentlichung fachlich geprüft werden. Computerstimme und erzeugte Musik eignen sich für Entwürfe; für die Endfassung eine professionelle Stimme und lizenzierte Musik einsetzen.
 
+## Lizenz
+
+MIT-Lizenz, siehe [LICENSE](LICENSE). Der Skill darf frei genutzt, angepasst und weitergegeben werden, solange der Lizenzhinweis erhalten bleibt.
+
 ## Fragen
 
 José Näf, [InnoSpark Lab](https://www.innosparklab.com/)
