@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Szenen 3D</title>
+<!--
+  Vorlage für den Three.js-Weg: 3D im Browser, gerendert vom selben render_html.mjs wie der 2D-Weg.
+  In den Projektordner kopieren (neben build/ aus stimme.py) und den Ordner SKILL/assets/three nach assets/three.
+
+  Es gilt dieselbe Grundregel wie im 2D-Weg: Jedes Bild ist eine reine Funktion der Zeit t.
+  Für 3D heisst das zusätzlich:
+    - Jede Szenenfunktion setzt Kamera, Positionen, Drehungen und Lichtwerte bei jedem Aufruf aus t
+      und ruft am Ende b.render(). Kein renderer.setAnimationLoop, kein requestAnimationFrame, keine Clock.
+    - Animationen aus glTF-Dateien über mixer.setTime(t) setzen, nie über mixer.update(dt).
+    - Keine Physik, keine Partikel mit Zufall. Streuung mit festen Formeln wie (i*61.8)%1.
+  Der Canvas braucht preserveDrawingBuffer: true (macht buehne()), sonst nimmt der Renderer ein leeres Bild auf.
+
+  Aufbau wie im 2D-Weg: <section class="s" id="..."> pro Szene, Funktion gleichen Namens in R.
+  3D-Szenen haben einen <canvas class="gl">, Text liegt als HTML darüber und bleibt gestochen scharf.
+  Jede 3D-Szene hat eine eigene Bühne (buehne()). Chrome erlaubt rund 16 gleichzeitige WebGL-Bühnen,
+  darum höchstens etwa 8 3D-Szenen pro Datei. Mehr: eine Bühne für mehrere Szenen teilen (siehe weg-threejs.md).
+-->
+<script type="importmap">{"imports":{"three":"./assets/three/build/three.module.js","three/addons/":"./assets/three/examples/jsm/"}}</script>
+<style>
+:root{--bg:#0E1116;--bg2:#1E2632;--ink:#F4F5FA;--mute:#AEB6C4;--accent:#E8A33D;--light:#EEEDE8;--dark:#14171C}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif}
+.s{position:absolute;inset:0;opacity:0;overflow:hidden;display:none}
+.d{background:var(--bg);color:var(--ink)}
+.l{background:var(--light);color:var(--dark)}
+.a{position:absolute}
+.x{font-weight:800;letter-spacing:-.02em}
+.h{font-weight:700;letter-spacing:-.01em}
+.gl{position:absolute;inset:0;width:1920px;height:1080px}
+.fn{position:absolute;left:120px;right:120px;bottom:40px;font-size:28px;line-height:1.35;opacity:.7}
+/* Filmlook-Ebene über allem: Vignette und feines Korn. Mit FILM.korn = 0 abschaltbar. */
+#film{position:absolute;inset:0;pointer-events:none;z-index:999;background:radial-gradient(ellipse at 50% 48%,transparent 55%,rgba(0,0,0,var(--vig,.3)) 100%)}
+#film svg{position:absolute;inset:0}
+</style></head><body>
+
+<!-- 1 Held: Produkt im Raum, Kamera fährt langsam heran -->
+<section class="s d" id="held">
+  <canvas class="gl" id="h_gl" width="1920" height="1080"></canvas>
+  <div class="a x" id="h_t" style="left:120px;top:130px;font-size:130px;line-height:1">Produktname</div>
+  <div class="a h" id="h_sub" style="left:124px;top:290px;font-size:52px;color:var(--mute)">Ein Satz, der den Nutzen nennt.</div>
+</section>
+
+<!-- 2 Detail: Nahaufnahme, Kamera kreist, Stichworte im Takt der Sätze -->
+<section class="s d" id="detail">
+  <canvas class="gl" id="d_gl" width="1920" height="1080"></canvas>
+  <div class="a h" id="d_w" style="left:120px;top:640px;font-size:64px;line-height:1.3;display:flex;flex-direction:column">
+    <span>Merkmal eins.</span><span>Merkmal zwei.</span>
+  </div>
+</section>
+
+<!-- 3 Schluss: 2D-Szene in derselben Datei -->
+<section class="s l" id="schluss">
+  <div class="a x" id="e_t" style="left:120px;top:300px;font-size:110px;line-height:1.06">Der Nutzen<br>in einem Satz.</div>
+  <div class="a h" id="e_u" style="left:120px;top:640px;font-size:60px;color:#9A5B12">beispiel.ch</div>
+</section>
+
+<div id="film"><svg width="1920" height="1080"><filter id="korn"><feTurbulence id="korn_t" type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="1"/>
+  <feColorMatrix type="saturate" values="0"/></filter><rect id="korn_r" width="1920" height="1080" filter="url(#korn)" opacity=".05"/></svg></div>
+
+<script src="build/timeline.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+// import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';     // für ein Modell aus assets/modell.glb
+
+const W=1920, H=1080, FPS=30;                                          // FPS = Bildrate des Renders (--fps), nur fürs Korn
+const FILM={korn:.05,vignette:.3,vignetteHell:.12};                     // Korn und Randabdunklung, 0 = aus. Helle Szenen (.l) bekommen weniger.
+const $=id=>document.getElementById(id), XF=.45;
+const HART=new Set(['detail']);                                         // Szenen, die hart einsetzen statt einzublenden (Schnitt zwischen zwei Einstellungen desselben Objekts)
+const clamp=x=>Math.min(1,Math.max(0,x)), lerp=(a,b,p)=>a+(b-a)*p;
+const ease=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const r=(t,a,d=.6)=>ease(clamp((t-a)/d));
+const rio=(t,a,d=.8)=>eio(clamp((t-a)/d));
+const show=(el,p,dy=30)=>{el.style.opacity=p;el.style.transform=`translateY(${(1-p)*dy}px)`};
+const warten=[];
+// Bildfolge (Python- oder Blender-Shot) in einer Szene abspielen, wie im 2D-Weg. seek() wartet aufs Bild.
+const folge=(img,muster,t,fps,n=1e9)=>{const nr=Math.min(n,Math.max(1,Math.floor(t*fps)+1)),src=muster.replace('%04d',String(nr).padStart(4,'0'));
+  if(img.dataset.src!==src){img.dataset.src=src;img.src=src;warten.push(img.decode().catch(()=>{throw new Error('Bild fehlt: '+src)}))}};
+
+// Eine 3D-Bühne: Renderer, Szene mit Studio-Spiegelungen, Kamera, Boden mit weichem Schatten.
+function buehne(canvas,{hg='#0E1116',boden=true}={}){
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(1); renderer.setSize(W,H,false);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(hg); scene.fog=new THREE.Fog(hg,9,22);
+  const pm=new THREE.PMREMGenerator(renderer);
+  scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;   // weiche Studio-Spiegelungen ohne HDRI-Datei
+  scene.environmentIntensity=.55;
+  const cam=new THREE.PerspectiveCamera(28,W/H,.1,100);                 // lange Brennweite wirkt wie Produktfotografie
+  const key=new THREE.DirectionalLight('#fff4e6',2.6); key.position.set(-3,5,4); key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048); key.shadow.radius=6; key.shadow.bias=-.0004;
+  Object.assign(key.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.5,far:20});
+  const rim=new THREE.DirectionalLight('#cfe0ff',1.8); rim.position.set(3,2.5,-4);   // Kantenlicht von hinten
+  scene.add(key,rim);
+  if(boden){const g=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:hg,roughness:.9}));
+    g.rotation.x=-Math.PI/2; g.receiveShadow=true; scene.add(g);}
+  return {renderer,scene,cam,key,rim,render(){renderer.render(scene,cam)}};
+}
+// Kamera über Position und Zielpunkt führen, nicht über Drehwinkel
+const blick=(cam,pos,ziel)=>{cam.position.set(...pos);cam.lookAt(...ziel)};
+
+// Profil mit gerundeten Ecken: gebrochene Kanten fangen das Licht, harte Knicke wirken nach Computergrafik.
+function rund(pts,rad=.05,n=6){const out=[pts[0]];
+  for(let i=1;i<pts.length-1;i++){const [a,b,c]=[pts[i-1],pts[i],pts[i+1]].map(v=>new THREE.Vector2(...v));
+    const u=a.clone().sub(b),w=c.clone().sub(b),k=Math.min(rad,u.length()/2,w.length()/2);
+    const p0=b.clone().add(u.normalize().multiplyScalar(k)),p1=b.clone().add(w.normalize().multiplyScalar(k));
+    for(let j=0;j<=n;j++){const q=j/n;out.push(new THREE.Vector2((1-q)**2*p0.x+2*(1-q)*q*b.x+q*q*p1.x,(1-q)**2*p0.y+2*(1-q)*q*b.y+q*q*p1.y))}}
+  out.push(new THREE.Vector2(...pts.at(-1)));return out}
+// Platzhalter-Produkt: Flasche aus einem Profil. Durch ein Modell ersetzen (GLTFLoader, siehe weg-threejs.md).
+function produkt(){
+  const koerper=new THREE.Mesh(new THREE.LatheGeometry(rund([[0,0],[.56,0],[.56,1.3],[.24,1.62],[.22,1.9],[0,1.9]],.12),128),
+    new THREE.MeshPhysicalMaterial({color:'#2C5D8F',roughness:.25,clearcoat:1,clearcoatRoughness:.08}));
+  const deckel=new THREE.Mesh(new THREE.LatheGeometry(rund([[0,1.86],[.255,1.86],[.255,2.22],[0,2.22]],.03),96),
+    new THREE.MeshStandardMaterial({color:'#D9D6CF',metalness:.85,roughness:.28}));
+  const g=new THREE.Group(); g.add(koerper,deckel);
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  return g;
+}
+// Motiv seitlich ins Bild rücken, ohne die Perspektive zu ändern: f = Anteil der Bildbreite (+ nach rechts)
+const versatz=(cam,f)=>cam.setViewOffset(W,H,-f*W,0,W,H);
+
+const B={held:buehne($('h_gl')), detail:buehne($('d_gl'),{hg:'#151A22'})};
+const P={held:produkt(), detail:produkt()};
+B.held.scene.add(P.held); B.detail.scene.add(P.detail);
+
+const R={
+held(t,s,d,D){
+  const b=B.held, p=rio(t,0,D);                                         // eine Fahrt über die ganze Szene
+  blick(b.cam,[lerp(2.4,1.2,p),lerp(1.9,1.5,p),lerp(7.5,5.6,p)],[0,1.0,0]); versatz(b.cam,.2);   // Produkt im rechten Bilddrittel, Platz für Text
+  P.held.rotation.y=-.5+.35*p;
+  b.key.intensity=2.6*r(t,0,1.2);                                       // Licht geht auf, statt dass das Bild einfach erscheint
+  b.render();
+  show($('h_t'),r(t,.3,.8),40);
+  show($('h_sub'),r(t,s[0]+.4),18);
+},
+detail(t,s,d,D){
+  const b=B.detail, a=lerp(.9,.25,rio(t,0,D));                          // Kamera kreist langsam um den Deckel
+  blick(b.cam,[Math.sin(a)*2.6,2.3,Math.cos(a)*2.6],[0,1.75,0]); versatz(b.cam,.18);
+  P.detail.rotation.y=0; b.render();
+  [0,1].forEach(i=>show($('d_w').children[i],r(t,s[i]+.2,.5),20));
+},
+schluss(t,s,d){
+  show($('e_t'),r(t,s[0]+.1,.7),36);
+  show($('e_u'),r(t,s[1]),20);
+}
+};
+
+const streng=(a,id,was)=>new Proxy(a,{get:(o,k)=>{if(typeof k==='string'&&/^\d+$/.test(k)&&+k>=o.length)
+  throw new Error(`Szene ${id}: ${was}[${k}] gibt es nicht, die Szene hat nur ${o.length} Satz/Sätze`);return o[k]}});
+TL.scenes.forEach(sc=>{sc.S=streng(sc.s,sc.id,'s');sc.D=streng(sc.d,sc.id,'d')});
+window.seek=T=>{warten.length=0;TL.scenes.forEach((sc,i)=>{const el=$(sc.id),a=T-sc.start,D=sc.end-sc.start;
+  const vis=T>=sc.start-.001&&T<sc.end+XF;el.style.display=vis?'block':'none';if(!vis)return;
+  el.style.opacity=HART.has(sc.id)?1:clamp(a/XF+(i===0?1:0));el.style.zIndex=i;
+  R[sc.id](a,sc.S,sc.D,D)});
+  $('korn_t').setAttribute('seed',1+Math.floor(T*FPS)%997); $('korn_r').setAttribute('opacity',FILM.korn);
+  const oben=TL.scenes.filter(sc=>T>=sc.start-.001).at(-1);                 // Szene im Vordergrund bestimmt die Vignette
+  $('film').style.setProperty('--vig',oben&&$(oben.id).classList.contains('l')?FILM.vignetteHell:FILM.vignette);
+  return Promise.all(warten)};
+
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>{}))]).then(()=>{
+  const fehlen=TL.scenes.filter(sc=>!$(sc.id)||!R[sc.id]).map(sc=>sc.id);
+  if(fehlen.length)throw new Error('Szene ohne <section> oder ohne Funktion in R: '+fehlen.join(', '));
+  const zuviel=[...document.querySelectorAll('section.s')].map(e=>e.id).filter(id=>!TL.scenes.some(sc=>sc.id===id));
+  if(zuviel.length)throw new Error('<section> ohne Szene in script.json (entfernen oder Szene ergänzen): '+zuviel.join(', '));
+  const gl=document.createElement('canvas').getContext('webgl2');
+  if(!gl)throw new Error('Kein WebGL im Browser. render_html.mjs mit einem aktuellen Chrome starten.');
+  seek(0);return true});
+</script>
+</body></html>

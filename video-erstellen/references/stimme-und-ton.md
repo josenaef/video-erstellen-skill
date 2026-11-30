@@ -2,7 +2,7 @@
 
 ## Warum die Stimme zuerst kommt
 
-Die Länge jeder Szene ergibt sich aus der Sprechdauer ihres Textes. Wer zuerst das Bild baut und dann vertont, muss Bild oder Text nachträglich zurechtbiegen. `stimme.py` erzeugt darum Stimme, Zeitachse und Untertitel in einem Schritt, und beide Bildwege lesen die Zeitachse.
+Die Länge jeder Szene ergibt sich aus der Sprechdauer ihres Textes. Wer zuerst das Bild baut und dann vertont, muss Bild oder Text nachträglich zurechtbiegen. `stimme.py` erzeugt darum Stimme, Zeitachse und Untertitel in einem Schritt, und alle Bildwege (HTML, Three.js, Python-Shots, Blender) lesen die Zeitachse.
 
 ## script.json
 

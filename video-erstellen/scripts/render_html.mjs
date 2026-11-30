@@ -106,6 +106,10 @@ async function evaluate(expression) {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 }
+// Module mit await (etwa ein 3D-Modell, das geladen wird) setzen ready und seek erst nach dem Load-Ereignis.
+// Darum bis zu 60 Sekunden warten, bevor ein Fehlen gemeldet wird.
+for (let i = 0; i < 600 && await evaluate(`typeof window.ready === 'undefined' || typeof window.seek === 'undefined'`); i++)
+  await new Promise(r => setTimeout(r, 100));
 for (const need of ['ready', 'seek']) {
   if (await evaluate(`typeof window.${need}`) === 'undefined') {
     console.error(`Die Seite definiert window.${need} nicht. Siehe Vertrag oben in diesem Skript.`); await ende(1);

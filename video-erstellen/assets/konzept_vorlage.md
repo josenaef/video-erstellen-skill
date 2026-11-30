@@ -11,7 +11,8 @@ Stand: <Datum>. Grundlagen: <Quellen, die gelesen wurden>.
 | Kernbotschaft | <ein Satz> |
 | Format | <Länge, Seitenverhältnis, Auflösung, Bildrate> |
 | Kanäle | <wo es gezeigt wird> |
-| Weg | <2D mit HTML, 3D mit Blender oder gemischt, mit Begründung in einem Satz> |
+| Werkzeug | <2D mit HTML, Three.js, Python-Shots, Blender oder gemischt, pro Szene falls gemischt, mit Begründung in einem Satz> |
+| Look | <sauber und grafisch, handgezeichnet, Studio-3D oder fotorealistisch, Referenz falls vorhanden> |
 | Ton | <Stimme, Sprache, Musik> |
 | Abbinder | <Schlusssatz, Adresse> |
 

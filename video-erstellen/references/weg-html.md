@@ -57,6 +57,7 @@ Wird diese Regel verletzt, stimmen Standbilder und fertiges Video nicht überein
 - **Schriftgrössen:** Überschriften 100 bis 160 px, Fliesstext 44 bis 66 px, nichts unter 28 px. Ränder 120 px. Kleiner ist im Video auf dem Handy nicht lesbar.
 - **Farben und Schrift der Marke** als CSS-Variablen oben setzen. Hausschrift als Datei in `assets/` legen und per `@font-face` einbinden. Eine Schrift von einem Onlinedienst nachladen funktioniert, macht den Render aber vom Netz abhängig. In `window.ready` muss jede Schrift ausdrücklich geladen werden (`document.fonts.load('800 40px Name')`), sonst rendern die ersten Bilder mit Ersatzschrift.
 - **Ruhe und Rhythmus:** helle und dunkle Szenen abwechseln, pro Szene ein Hauptmotiv. Elemente nacheinander einblenden, im Takt der Sätze.
+- **Kamera statt Folie.** Szenen in Ebenen bauen (Hintergrund, Motiv, Text) und die Ebenen über die Szenenlänge unterschiedlich schnell verschieben, etwa Hintergrund `translateX(${-20*clamp(t/D)}px)`, Motiv `-50px`. Das wirkt wie eine Kamerafahrt mit Tiefe. Mehr in SKILL.md, «Filmlook statt Folienlook».
 - **Nichts steht ganz still.** Ein langsamer Zoom von 3 Prozent über die Szenenlänge (`scale(1 + clamp(t/D)*.03)`) lässt ein Foto lebendig wirken.
 - **Produktfotos** freigestellt als PNG mit weichem Schlagschatten (`filter: drop-shadow(...)`). Fotos nie verzerren. Zum Freistellen gibt es hier kein Werkzeug: den Nutzer um freigestellte Bilder bitten, oder ein Foto mit ruhigem Hintergrund unverändert in eine Karte mit runden Ecken setzen.
 - **Software zeigen:** Screenshots als Bild einsetzen und auf den Bereich zoomen, um den es geht. Ein ganzer Bildschirm ist im Video unlesbar. Oft wirkt eine vereinfacht nachgebaute Oberfläche (wenige Felder, grosse Schrift, ein hervorgehobener Knopf) klarer als der echte Screenshot. Als Nachbau erkennbar halten und keine erfundenen Funktionen zeigen.
@@ -65,9 +66,9 @@ Wird diese Regel verletzt, stimmen Standbilder und fertiges Video nicht überein
 - **Zahlen zählen hoch** statt einfach zu erscheinen: `el.textContent = Math.max(1, Math.round(wert * r(t, a, .9)))`. Das Element erst mit dem Zählen einblenden und kurz zählen lassen. Ein Standbild mit «0» oder einem halben Wert neben der Aussage liest sich wie eine falsche Angabe.
 - **Fussnoten** für Studien und Einschränkungen unten in der Szene, lesbar und so lange sichtbar wie die Aussage.
 
-## Blender-Shots einbetten (gemischter Weg)
+## Bildfolgen einbetten (gemischter Weg)
 
-Ein 3D-Shot läuft als Bildfolge in einer HTML-Szene, Text und Grafik liegen darüber:
+Ein Blender-Shot oder ein Python-Shot (`weg-python.md`) läuft als Bildfolge in einer HTML-Szene, Text und Grafik liegen darüber. Für 3D ohne Bildfolge, direkt in der Seite, siehe `weg-threejs.md`. Am Beispiel eines Blender-Shots:
 
 ```html
 <section class="s d" id="aufbau">

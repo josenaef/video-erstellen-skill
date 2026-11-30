@@ -1,0 +1,1 @@
+three 0.187.0, aus npm (npm pack three), MIT. Nur Auszug: build/, loaders/GLTFLoader, utils, environments/RoomEnvironment, postprocessing, shaders.

@@ -39,6 +39,16 @@ Die ehrliche Frage bei jedem Bild: Würde das in einer Firmenpräsentation neben
 | Ruckeln an Shot-Grenzen | Kamera beschleunigt und bremst in jedem Shot | lineare Interpolation für Kamerafahrten |
 | Schwarzbild mitten im Video | Bildfolge kürzer als geplant, Shot fehlt | Bildzahl jedes Shots prüfen, Render-Log lesen |
 
+Fehlerbilder für 3D im Browser stehen in `weg-threejs.md`, für Python-Shots in `weg-python.md`. Die wichtigsten zusätzlich:
+
+| Was man sieht | Wahrscheinliche Ursache | Abhilfe |
+|---|---|---|
+| 3D-Szene schwarz, Text sichtbar | `b.render()` fehlt in der Szenenfunktion | am Ende jeder 3D-Szenenfunktion rendern |
+| Zwei Ansichten desselben Produkts geisterhaft übereinander | Überblendung zwischen zwei Einstellungen desselben Motivs | harter Schnitt (`HART` in der Three.js-Vorlage) |
+| Skizzenlinie zittert, während sie wächst | Linie wird jedes Bild nur bis zur aktuellen Länge gezeichnet | ganze Linie zeichnen und mit einem Clip aufdecken |
+| Grafik-Shot ruckelt oder ist zu kurz | Bildrate von Python-Shot und Video verschieden, Shot nach Stimmänderung nicht neu gerendert | gleiche `FPS`, `shots.py` neu laufen lassen |
+| Video wirkt wie eine Präsentation | Kamera steht, gleiche Einstellungsgrösse, nur Text erscheint | SKILL.md, «Filmlook statt Folienlook» |
+
 ## Fehlerbilder im Ton
 
 | Hinweis | Ursache | Abhilfe |

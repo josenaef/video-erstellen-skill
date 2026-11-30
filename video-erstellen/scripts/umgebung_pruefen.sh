@@ -34,7 +34,7 @@ if command -v whisper >/dev/null; then
     || opt "whisper" "installiert, aber kein Sprachmodell geladen. Der erste Lauf lädt eines aus dem Netz: vorher fragen."
 else opt "whisper" "nicht installiert. Optional für die Kontrolle der Stimme."; fi
 
-echo "HTML-Weg (2D):"
+echo "HTML-Weg (2D) und Three.js (3D im Browser):"
 if command -v node >/dev/null; then
   V=$(node -v | sed 's/v//'); MAJ=${V%%.*}
   [ "$MAJ" -ge 22 ] && ok node "$V" || fehlt node "Version $V ist zu alt, nötig ist 22 oder neuer"
@@ -47,7 +47,19 @@ for p in "${CHROME_PATH:-}" "/Applications/Google Chrome.app/Contents/MacOS/Goog
 done
 [ -n "$CH" ] && ok "Chrome" "$CH" || fehlt "Chrome" "Google Chrome installieren oder CHROME_PATH setzen"
 
-echo "Blender-Weg (3D):"
+SK="$(cd "$(dirname "$0")/.." && pwd)"
+[ -f "$SK/assets/three/build/three.module.js" ] && ok "Three.js" "$(cat "$SK/assets/three/HERKUNFT.txt" 2>/dev/null | head -1 | cut -d, -f1) im Skill, offline" \
+  || fehlt "Three.js" "assets/three fehlt im Skill. Nur für den Three.js-Weg nötig."
+
+echo "Python-Shots (Daten, Skizzenlook):"
+if command -v python3 >/dev/null; then
+  python3 -c "import matplotlib" 2>/dev/null && ok "matplotlib" "$(python3 -c 'import matplotlib;print(matplotlib.__version__)')" \
+    || fehlt "matplotlib" "python3 -m pip install matplotlib (nur nach Rückfrage)"
+  python3 -c "import numpy" 2>/dev/null || fehlt "numpy" "kommt mit matplotlib"
+  python3 -c "import manim" 2>/dev/null && ok "manim" "" || opt "manim" "nicht installiert. Optional für Formelumformungen, nur nach Rückfrage."
+fi
+
+echo "Blender-Weg (3D, fotorealistisch):"
 BL="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
 [ -x "$BL" ] || BL="$(command -v blender || true)"
 if [ -n "$BL" ] && [ -x "$BL" ]; then ok "Blender" "$("$BL" --version 2>/dev/null | head -1) ($BL)"
