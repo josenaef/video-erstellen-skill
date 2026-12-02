@@ -24,7 +24,7 @@ Die zwei Freigaben sind der wichtigste Zeitsparer. Ein Video, das nach einem lan
 
 Daneben gibt es kleine Entscheide, die nur der Nutzer treffen kann: die Wahl der Stimme, die Aussprache heikler Wörter, Installationen und die Nutzung von Onlinediensten. Diese möglichst früh und gebündelt klären, am besten im Briefing.
 
-Will der Nutzer ausdrücklich ohne Rückfragen durcharbeiten lassen, alle Freigaben und Entscheide überspringen, die Standardwerte nehmen (Stimme lokal, erste Premium-Stimme, nichts installieren) und die getroffenen Annahmen bei der Übergabe nennen.
+Will der Nutzer ausdrücklich ohne Rückfragen durcharbeiten lassen, alle Freigaben und Entscheide überspringen, die Standardwerte nehmen (Stimme lokal, erste Premium-Stimme, nichts installieren) und die getroffenen Annahmen bei der Übergabe nennen. Was der Nutzer ausdrücklich vorgibt, etwa ElevenLabs mit einer bestimmten Stimme, geht den Standardwerten vor.
 
 ## 1. Briefing
 
@@ -35,12 +35,12 @@ Nur erfragen, was nicht schon aus Gespräch, Projektordner oder Unterlagen hervo
 - **Kanal, Format, Länge.** Zum Beispiel LinkedIn 16:9, 45 Sekunden. Hochformat 9:16 braucht ein eigenes Layout und in Blender einen eigenen Render, es wird darum von Anfang an mitgeplant.
 - **Material.** CAD-Daten (STEP, als getrennte Einzelteile und nicht als ein verschmolzener Körper), Produktfotos (am besten freigestellt), Screenshots bei Software, Logo, Farben, Schrift, bestehende Texte.
 - **Quellen für Aussagen.** Website, Broschüre, Gebrauchsanweisung, Studie.
-- **Stimme.** Hochdeutsch lokal auf dem Rechner oder natürlicher und auch schweizerisch über einen Onlinedienst, dem der Sprechertext geschickt wird. Bei unveröffentlichten Produkten lokal bleiben.
+- **Stimme.** Hochdeutsch lokal auf dem Rechner oder natürlicher über einen Onlinedienst, dem der Sprechertext geschickt wird: Microsoft (auch schweizerisch) oder ElevenLabs (am natürlichsten, braucht das Konto des Nutzers, Betonung über Regie steuerbar). Bei unveröffentlichten Produkten lokal bleiben.
 - **Look.** Sauber und grafisch, handgezeichnet, hochwertiges Studio-3D oder fotorealistisch? Ein Referenzvideo oder Bild hilft mehr als Adjektive. Ohne Angabe: sauber und grafisch, mit Filmlook.
 - **Musik.** Keine, das rechnerisch erzeugte Musikbett (für Entwürfe) oder eine gelieferte, lizenzierte Datei.
 - **Freigabe.** Wer bestätigt Aussagen und fachliche Richtigkeit vor der Veröffentlichung?
 
-Richtwerte für die Länge: Werbevideo 30 bis 60 Sekunden, Produktvideo 30 bis 90, Erklärvideo 60 bis 120. Für den Sprechertext mit rund 2 Wörtern pro Sekunde Videolänge rechnen, Pausen und Schlussbild sind darin enthalten: 45 Sekunden sind etwa 85 bis 90 Wörter. Die echte Länge zeigt erst die Stimme: Das Video dauert so lange wie die Zeitachse plus 2,2 Sekunden Standzeit des Schlussbilds. Weicht das deutlich vom Ziel ab, in dieser Reihenfolge nachstellen: Text kürzen oder ergänzen (dem Nutzer die Änderung nennen), einzelnen Szenen eine `pause` geben, das Tempo (`--speed`) leicht anpassen. Die Standzeit am Schluss ist kein Mittel, um Länge zu gewinnen. Eine Szene sollte mindestens drei bis vier Sekunden dauern, sonst bleibt keine Zeit, den Text im Bild zu lesen.
+Richtwerte für die Länge: Werbevideo 30 bis 60 Sekunden, Produktvideo 30 bis 90, Erklärvideo 60 bis 120. Für den Sprechertext mit rund 2 Wörtern pro Sekunde Videolänge rechnen, Pausen und Schlussbild sind darin enthalten: 45 Sekunden sind etwa 85 bis 90 Wörter. Die echte Länge zeigt erst die Stimme: Das Video dauert so lange wie die Zeitachse plus 2,2 Sekunden Standzeit des Schlussbilds. Weicht das deutlich vom Ziel ab, in dieser Reihenfolge nachstellen: Text kürzen oder ergänzen (dem Nutzer die Änderung nennen), einzelnen Szenen eine `pause` geben, das Tempo (`--speed`) leicht anpassen. Mit ElevenLabs und Regie wird ruhiger gesprochen und es gibt mehr Pausen: dort eher mit 1,6 bis 1,9 Wörtern pro Sekunde rechnen (45 Sekunden sind etwa 75 bis 85 Wörter, je nachdem wie viele Pausen der Schluss hat), und weil es kein `--speed` gibt, bleiben zum Nachstellen der Text und die Pausen (`gap`, `lead`). Die Standzeit am Schluss ist kein Mittel, um Länge zu gewinnen. Eine Szene sollte mindestens drei bis vier Sekunden dauern, sonst bleibt keine Zeit, den Text im Bild zu lesen.
 
 ## 2. Werkzeug wählen
 
@@ -84,7 +84,7 @@ Das Werkzeug dem Nutzer mit einem Satz Begründung nennen, bei mehreren Wegen pr
 
 **Sprechertext schreiben.** Kurze Sätze, ein Gedanke pro Satz, für das Ohr geschrieben. Pro Szene ein bis drei Sätze. Der Text im Bild wiederholt nicht den ganzen Satz, sondern setzt das Stichwort: pro Textelement höchstens zwei Zeilen und wenige Wörter, eine Aufzählung höchstens drei kurze Punkte. In Deutsch für Schweizer Kunden «ss» statt «ß» schreiben. Projektregeln zum Schreibstil (etwa eine AGENTS.md) gehen vor.
 
-Den Sprechertext als `script.json` anlegen (Vorlage: `SKILL/assets/script_vorlage.json`). Diese Datei ist die massgebende Fassung, das Storyboard im Konzept wird bei Änderungen nachgeführt. Jede Szene bekommt eine `id` aus Kleinbuchstaben, Ziffern und Unterstrich, beginnend mit einem Buchstaben. Dieselbe id heisst später die HTML-Szene oder der Blender-Shot. Braucht das Bild einer Szene länger als ihr Text, bekommt die Szene das Feld `"pause": 2.0` (Sekunden nach dem letzten Satz).
+Den Sprechertext als `script.json` anlegen (Vorlage: `SKILL/assets/script_vorlage.json`). Diese Datei ist die massgebende Fassung, das Storyboard im Konzept wird bei Änderungen nachgeführt. Jede Szene bekommt eine `id` aus Kleinbuchstaben, Ziffern und Unterstrich, beginnend mit einem Buchstaben. Dieselbe id heisst später die HTML-Szene oder der Blender-Shot. Braucht das Bild einer Szene länger als ihr Text, bekommt die Szene das Feld `"pause": 2.0` (Sekunden nach dem letzten Satz). Wird mit ElevenLabs vertont, bekommt jede Szene jetzt schon das Feld `regie` (siehe Schritt 4), damit der Nutzer Text und Betonung zusammen freigibt.
 
 **Freigabe 1:** Konzept mit Storyboard und Sprechertext dem Nutzer zeigen und auf sein Okay warten.
 
@@ -98,6 +98,13 @@ python3 "SKILL/scripts/stimme.py" script.json build --name Projektname        # 
 
 - Beim ersten Video eines Projekts zwei bis vier **Stimmproben** erzeugen und den Nutzer wählen lassen. Du kannst nicht hören. Ob eine Stimme angenehm ist, entscheidet der Mensch.
 - **Marken- und Fremdwörter** sprechen Computerstimmen oft falsch aus. Dafür gibt es in `script.json` das Feld `say`: Es ersetzt nur die Aussprache, die Untertitel behalten die richtige Schreibweise. Bei heiklen Wörtern zwei bis vier Schreibvarianten als Proben erzeugen und wählen lassen.
+- **Mit ElevenLabs führst du auch Regie.** Jede Szene bekommt das Feld `regie` mit einem Eintrag pro Satz: der Satz, wie er klingen soll. Tonfall in eckigen Klammern am Anfang der Szene und überall, wo er wechselt (`[calm, warm, gently curious]`), das tragende Wort in GROSSBUCHSTABEN, «…» zum Ausklingen, Zahlen ausgeschrieben. Das gehört zum Sprechertext wie das Storyboard zum Bild, der Nutzer muss es nicht verlangen. Ohne Regie liest die Stimme jeden Satz in derselben Haltung, mit Regie klingt die Frage wie eine Frage und der Schluss kommt zur Ruhe. Vor dem ganzen Lauf hört der Nutzer Einstieg und Schluss als Hörprobe, danach wird der Rest gesprochen und die freigegebenen Aufnahmen bleiben. Lässt der Nutzer ohne Rückfragen arbeiten, entfällt die Hörprobe, die Regie nicht.
+  ```bash
+  python3 "SKILL/scripts/stimme.py" script.json --pruefen --engine elevenlabs      # prüft Regie und Text, nennt die Zeichenzahl, spricht nichts
+  python3 "SKILL/scripts/stimme.py" script.json build --engine elevenlabs --voice <Voice-ID> --hoerprobe <erste Szene>,<letzte Szene>
+  python3 "SKILL/scripts/stimme.py" script.json build --name Projektname --engine elevenlabs --voice <Voice-ID> --behalten <erste Szene>,<letzte Szene>
+  ```
+  Wie Regie geschrieben wird, welcher Tonfall zu welchem Satz passt und wie Rückmeldungen («zu stark», «zu schnell», «hier fehlt die Pause») in Regie übersetzt werden, steht in `references/stimme-und-ton.md`, Abschnitt «Regie führen». Vor der ersten Regie lesen.
 - Das Ergebnis `build/timeline.json` enthält für jede Szene Beginn und Ende und für jeden Satz Beginn und Dauer. Das Bild richtet sich danach. Ändert sich später der Text, läuft `stimme.py` neu und die Zeiten verschieben sich mit.
 
 ## 5. Bild bauen
@@ -153,7 +160,7 @@ Führt das Projekt ein Logbuch oder eigene Regeln, diese befolgen. Im Konzept na
 Immer nur den betroffenen Teil neu erzeugen:
 
 - **Text im Bild, Musik:** HTML-Seite neu rendern (Minuten, auch bei Three.js), Blender nur neu schneiden.
-- **Sprechertext oder Stimme:** `stimme.py` neu, danach das Bild. Im 2D- und Three.js-Weg folgen die Szenen der neuen Zeitachse von selbst. Python-Shots neu rendern (Sekunden). In Blender ändern sich die Shot-Längen: betroffene Shots neu rendern.
+- **Sprechertext oder Stimme:** `stimme.py` neu, danach das Bild. Mit ElevenLabs nur die betroffene Szene neu sprechen (`--nur <id>`): Jeder Lauf klingt etwas anders, und eine Aufnahme, die dem Nutzer gefallen hat, soll bleiben. Wechselt ein bestehendes Video zu ElevenLabs, zuerst die Regie für alle Szenen schreiben und eine Hörprobe freigeben lassen (Schritt 4), `say`-Umschreibungen für die alte Stimme entfernen und die bisherige Fassung sichern. Im 2D- und Three.js-Weg folgen die Szenen der neuen Zeitachse von selbst. Python-Shots neu rendern (Sekunden). In Blender ändern sich die Shot-Längen: betroffene Shots neu rendern.
 - **Aussehen einer Szene:** nur diesen Shot neu rendern, die anderen Bildfolgen bleiben.
 
 Vorher prüfen, ob die Einzelbilder noch vorhanden sind. Fehlen sie, ist ein voller Render nötig. Das dem Nutzer mit der geschätzten Dauer sagen, bevor der Render startet.
@@ -178,7 +185,9 @@ video/                    fertige MP4 und Untertiteldatei
 | Skript | Zweck |
 |---|---|
 | `umgebung_pruefen.sh` | zeigt, welche Werkzeuge vorhanden sind |
-| `stimme.py` | Stimmproben, Sprecherstimme, Zeitachse, Untertitel |
+| `stimme.py` | Stimmproben, Hörprobe, Sprecherstimme (auch mit Regie), Zeitachse, Untertitel |
+| `stimme_messen.py` | je Satz Dauer, Lautheit, Satzränder und Pausen, als Kontrolle ohne Ohren |
+| `elevenlabs_schluessel.sh` | legt den ElevenLabs-Schlüssel des Nutzers sicher ab (startet der Nutzer selbst) |
 | `musik.py` | rechnerisch erzeugtes Musikbett |
 | `ton_mischen.py` | Stimme und Musik mischen (HTML-Seite) |
 | `render_html.mjs` | HTML-Szenen zu Standbildern oder MP4 (2D, Three.js, Rahmen für Python- und Blender-Bildfolgen) |

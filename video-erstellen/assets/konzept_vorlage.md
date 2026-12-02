@@ -13,7 +13,7 @@ Stand: <Datum>. Grundlagen: <Quellen, die gelesen wurden>.
 | Kanäle | <wo es gezeigt wird> |
 | Werkzeug | <2D mit HTML, Three.js, Python-Shots, Blender oder gemischt, pro Szene falls gemischt, mit Begründung in einem Satz> |
 | Look | <sauber und grafisch, handgezeichnet, Studio-3D oder fotorealistisch, Referenz falls vorhanden> |
-| Ton | <Stimme, Sprache, Musik> |
+| Ton | <Engine, Stimme mit ID, Modell, Sprache; bei ElevenLabs: Regie mit Grundton, z. B. «calm»; Musik> |
 | Abbinder | <Schlusssatz, Adresse> |
 
 ## Aussagen

@@ -34,7 +34,7 @@ Vorgestellt an der 36. KI-Erfa am 27. November 2026 von José Näf, InnoSpark La
 - **ffmpeg** für den Schnitt, zum Beispiel mit `brew install ffmpeg`.
 - **Python 3** mit Pillow, für die Python-Shots zusätzlich matplotlib.
 - **Node.js 22** und **Google Chrome** für den 2D- und den Three.js-Weg. Three.js selbst liegt im Skill bei, es braucht kein Internet.
-- **Stimme:** auf dem Mac die eingebauten Stimmen, optional Onlinestimmen über edge-tts oder ElevenLabs mit eigenem Konto.
+- **Stimme:** auf dem Mac die eingebauten Stimmen, optional Onlinestimmen über edge-tts oder ElevenLabs mit eigenem Konto. Mit ElevenLabs schreibt Claude zu jedem Satz eine Regieanweisung (Tonfall, Betonung, Pausen) und lässt zuerst eine Hörprobe freigeben.
 
 Das Skript `video-erstellen/scripts/umgebung_pruefen.sh` zeigt, was vorhanden ist und was fehlt. Es installiert nichts.
 

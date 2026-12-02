@@ -28,6 +28,9 @@ else
 fi
 python3 -c "import edge_tts" 2>/dev/null && ok "edge-tts" "Onlinestimmen verfügbar (Text geht an Microsoft)" \
   || opt "edge-tts" "nicht installiert. Optional, natürlichere und Schweizer Stimmen. Nur nach Rückfrage installieren."
+if [ -s "$HOME/.config/elevenlabs/api_key" ] || [ -n "${ELEVENLABS_API_KEY:-}" ]; then
+  ok "ElevenLabs" "Schlüssel abgelegt: natürlichste Stimmen, mit Regie (Text geht an ElevenLabs)"
+else opt "ElevenLabs" "kein Schlüssel abgelegt. Optional, natürlichste Stimmen mit Regie. Braucht ein Konto des Nutzers."; fi
 if command -v whisper >/dev/null; then
   MOD=$(ls ~/.cache/whisper/*.pt 2>/dev/null | xargs -n1 basename 2>/dev/null | sed 's/\.pt$//' | tr '\n' ' ')
   [ -n "$MOD" ] && ok "whisper" "Modelle vorhanden: $MOD(mit --model <name> verwenden)" \
